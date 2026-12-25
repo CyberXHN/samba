@@ -1,6 +1,6 @@
 FROM alpine:3.25
 LABEL org.opencontainers.image.source="https://github.com/CyberXHN/samba" \
-      org.opencontainers.image.licenses="GPL-2.0"
+      org.opencontainers.image.licenses="AGPL-3.0"
 
 # Install samba
 RUN apk --no-cache --no-progress upgrade && \
