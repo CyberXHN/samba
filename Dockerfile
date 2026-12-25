@@ -1,5 +1,6 @@
-FROM alpine
-MAINTAINER David Personette <dperson@gmail.com>
+FROM alpine:3.25
+LABEL org.opencontainers.image.source="https://github.com/CyberXHN/samba" \
+      org.opencontainers.image.licenses="GPL-2.0"
 
 # Install samba
 RUN apk --no-cache --no-progress upgrade && \
@@ -53,7 +54,10 @@ RUN apk --no-cache --no-progress upgrade && \
     echo '   fruit:veto_appledouble = no' >>$file && \
     echo '   fruit:wipe_intentionally_left_blank_rfork = yes' >>$file && \
     echo '' >>$file && \
-    rm -rf /tmp/*
+    rm -rf /tmp/* && \
+# No VOLUME: runtime state stays in the container's writable layer,
+# so `docker run` does not create anonymous volumes
+    true
 
 COPY samba.sh /usr/bin/
 
@@ -61,8 +65,5 @@ EXPOSE 137/udp 138/udp 139 445
 
 HEALTHCHECK --interval=60s --timeout=15s \
             CMD smbclient -L \\localhost -U % -m SMB3
-
-VOLUME ["/etc", "/var/cache/samba", "/var/lib/samba", "/var/log/samba",\
-            "/run/samba"]
 
 ENTRYPOINT ["/sbin/tini", "--", "/usr/bin/samba.sh"]
